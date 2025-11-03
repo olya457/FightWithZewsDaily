@@ -1,4 +1,4 @@
-package com.fightwithzewsdaily
+package com.fight.with.zews.daily
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

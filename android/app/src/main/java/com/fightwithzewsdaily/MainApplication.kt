@@ -1,4 +1,4 @@
-package com.fightwithzewsdaily
+package com.fight.with.zews.daily
 
 import android.app.Application
 import com.facebook.react.PackageList
