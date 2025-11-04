@@ -151,7 +151,7 @@ const OnboardingScreen: React.FC = () => {
               onPress={onNext}
               style={{
                 position: "absolute",
-                bottom: templeH * 0.06,
+                bottom: templeH * 0.1,
                 alignSelf: "center",
                 width: btnSize,
                 height: btnSize,

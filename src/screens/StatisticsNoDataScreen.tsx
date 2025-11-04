@@ -78,7 +78,7 @@ const StatisticsScreen: React.FC = () => {
   const tabBarHeight = TAB_BASE + insets.bottom;
 
   const frameBottomInsetBase = Math.max(40, 54 * scale) + tabBarHeight * 0.45;
-  const frameBottomInset = Math.max(0, frameBottomInsetBase - 20);
+  const frameBottomInset = Math.max(0, frameBottomInsetBase - 50);
   const frameSideInset = Math.max(36, 52 * scale);
   const gap = Math.max(8, 32 * scale - 20);
 
@@ -200,7 +200,7 @@ const StatisticsScreen: React.FC = () => {
         </View>
       </View>
 
-      <View style={{ height: tabBarHeight * 0.6 }} />
+      <View style={{ height: tabBarHeight * 0.8 }} />
     </ImageBackground>
   );
 };
