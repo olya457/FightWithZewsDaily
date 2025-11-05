@@ -1,4 +1,4 @@
-package com.riseofzeusdailyinnerbattles
+package com.trialofolympusdailyclashwithin
 
 import android.app.Application
 import com.facebook.react.PackageList

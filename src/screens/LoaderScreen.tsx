@@ -17,7 +17,7 @@ type Nav = StackNavigationProp<RootStackParamList, "Loader">;
 
 const BG = require("../assets/background.png");
 const TITLE_IMG = require("../assets/title.png");
-const HERO_IMG = require("../assets/onb_top_1.png");
+const HERO_IMG = require("../assets/zeus.png");
 
 
 const TITLE_BASE_W = 300;

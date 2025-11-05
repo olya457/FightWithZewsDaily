@@ -1,4 +1,4 @@
-package com.riseofzeusdailyinnerbattles
+package com.trialofolympusdailyclashwithin
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
