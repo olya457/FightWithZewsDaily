@@ -46,12 +46,15 @@ const StatisticsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
 
-  const contentW = Math.min(width * 0.92, 380);
-  const scale = contentW / 340;
+  const contentW = Math.min(width * 0.92, 480);
+  const scale = contentW / 440;
 
-  const templeBaseW = 360;
-  const templeBaseH = 345;
-  const templeW = contentW;
+  const EXTRA_HOUSE_W = 80;
+
+  const templeBaseW = 560;
+  const templeBaseH = 545;
+
+  const templeW = Math.min(contentW + EXTRA_HOUSE_W, width - 2);
   const templeH = templeBaseH * (templeW / templeBaseW);
 
   const padTop = templeH * 0.22;
@@ -81,6 +84,8 @@ const StatisticsScreen: React.FC = () => {
   const frameBottomInset = Math.max(0, frameBottomInsetBase - 50);
   const frameSideInset = Math.max(36, 52 * scale);
   const gap = Math.max(8, 32 * scale - 20);
+
+  const RAISE_BTNS_PX = 60;
 
   const [ix, setIx] = useState(0);
   const key = (["lazy", "procr", "stress"] as EnemyKey[])[ix];
@@ -168,15 +173,18 @@ const StatisticsScreen: React.FC = () => {
             </View>
           </View>
 
+    
           <View
             style={{
               position: "absolute",
               left: frameSideInset,
               right: frameSideInset,
-              bottom: frameBottomInset,
+              bottom: frameBottomInset + RAISE_BTNS_PX,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
+              zIndex: 10,
+              elevation: 10,
             }}
           >
             <Pressable
@@ -217,7 +225,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   headerTitle: {
-    color: "#fff",
+    color: "#090909ff",
     fontWeight: "800",
     lineHeight: 24,
     textShadowColor: "rgba(0,0,0,0.35)",
@@ -227,7 +235,7 @@ const styles = StyleSheet.create({
   characterWrap: { alignItems: "center", marginTop: 8, zIndex: 1 },
   center: { width: "100%", alignItems: "center", zIndex: 2 },
   full: { width: "100%", height: "100%" },
-  title: { color: "#053A7A", fontWeight: "800", textAlign: "center" },
-  rowText: { color: "#053A7A", marginTop: 8, textAlign: "center" },
-  bold: { fontWeight: "800", color: "#053A7A" },
+  title: { color: "#080809ff", fontWeight: "800", textAlign: "center" },
+  rowText: { color: "#090909ff", marginTop: 8, textAlign: "center" },
+  bold: { fontWeight: "800", color: "#0f0f10ff" },
 });

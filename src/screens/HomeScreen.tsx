@@ -14,8 +14,9 @@ import {
   Easing,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const { width } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
 
 const BG = require("../assets/background.png");
 const LOGO = require("../assets/logo.png");
@@ -33,21 +34,33 @@ const MAN_PROCR = require("../assets/man_procr.png");
 const MAN_STRESS = require("../assets/man_stress.png");
 const ZEUS = require("../assets/zeus.png");
 
-const CONTENT_W = Math.min(width * 0.9, 340);
-const TOP_CHAR_W = CONTENT_W * 0.86;
+const CONTENT_W = Math.min(width * 0.92, 390);
+
+const TOP_CHAR_W = CONTENT_W * 0.9;
 const TOP_CHAR_H = TOP_CHAR_W * 1.06;
-const TEMPLE_W = CONTENT_W;
-const TEMPLE_H = 375;
-const TEMPLE_OVERLAP = 40;
-const PAD_TOP = TEMPLE_H * 0.22;
-const PAD_BOTTOM = TEMPLE_H * 0.28;
-const PAD_SIDE = TEMPLE_W * 0.13;
-const TITLE_FS = Math.min(CONTENT_W * 0.065, 20);
-const BODY_FS = Math.min(CONTENT_W * 0.045, 14);
+
+const BASE_TEMPLE_H = Math.min(Math.max(520, height * 0.56), 640);
+const TEMPLE_H = Math.max(BASE_TEMPLE_H - 20, 400);
+
+const DESIRED_TEMPLE_W = 360 + 40; 
+const TEMPLE_W = Math.min(DESIRED_TEMPLE_W, width - 4); 
+
+const TEMPLE_OVERLAP = 36;
+
+const PAD_TOP = TEMPLE_H * 0.16;
+const PAD_BOTTOM = TEMPLE_H * 0.18;
+const PAD_SIDE = TEMPLE_W * 0.10;
+
+const TITLE_FS = Math.min(CONTENT_W * 0.068, 22);
+const BODY_FS = Math.min(CONTENT_W * 0.046, 15);
 const SIZE_ICON = 40;
 const SIZE_LG = 56;
-const WIDE_W = 90;
-const WIDE_H = 44;
+const WIDE_W = 96;
+const WIDE_H = 46;
+
+const RESERVED_NAV = 84;
+
+const LIFT_TEMPLE_UP = 80;
 
 type Enemy = "lazy" | "procr" | "stress";
 type Variant = "category" | "task" | "timer" | "result";
@@ -62,6 +75,7 @@ type Progress = {
   lostProcr: number;
   lostStress: number;
 };
+
 const K_PROGRESS = "zews_progress_v1";
 
 const ensureProgressShape = (p: Partial<Progress> | null): Progress => ({
@@ -161,19 +175,19 @@ const ENEMIES: Record<Enemy, { title: string; body: string; img: ImageSourceProp
   lazy: {
     title: "Laziness",
     body:
-      "Laziness challenges you to take action—\nyou’ll be challenged with tasks that will\nget you moving, get up, and start your day\nwith energy.",
+      "Laziness challenges you to \ntake action—you’ll \nbe challenged \nwith tasks that will\nget you moving, get up, \nand start your day\nwith energy.",
     img: MAN_LAZY,
   },
   procr: {
-    title: "Procrastination",
+    title: "Procrastination\nChallenge", 
     body:
-      "Procrastination tests your focus—\nyou need to focus, block out distractions,\nand get things done.",
+      "Procrastination tests \nyour focus—\nyou need to focus, \nblock out distractions,\nand get things done.",
     img: MAN_PROCR,
   },
   stress: {
     title: "Stress",
     body:
-      "Stress tests your calm—tasks will help you\nregain balance, breathe more deeply, and\nregain control.",
+      "Stress tests your \ncalm—tasks will help you\nregain balance, breathe \nmore deeply, and\nregain control.",
     img: MAN_STRESS,
   },
 };
@@ -218,6 +232,8 @@ const WideBtn: React.FC<{
 );
 
 const HomeScreen: React.FC = () => {
+  const insets = useSafeAreaInsets();
+
   const [variant, setVariant] = useState<Variant>("category");
   const [enemyIx, setEnemyIx] = useState(0);
   const enemy: Enemy = (["lazy", "procr", "stress"] as Enemy[])[enemyIx];
@@ -358,12 +374,18 @@ const HomeScreen: React.FC = () => {
     } catch {}
   };
 
+  const bottomReserve = (insets.bottom || 0) + RESERVED_NAV;
+
   return (
     <ImageBackground source={BG} style={styles.bg} resizeMode="cover">
       <Animated.View
         style={[
           styles.header,
-          { marginTop: 30, opacity: fadeHeader, transform: [{ translateY: fadeHeader.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }] },
+          {
+            paddingTop: (Platform.select({ ios: 14, android: 8 }) ?? 10) + insets.top + 30,
+            opacity: fadeHeader,
+            transform: [{ translateY: fadeHeader.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }],
+          },
         ]}
       >
         <Text style={styles.headerTitle}>Welcome to Fight With Zews{"\n"}Daily</Text>
@@ -373,16 +395,27 @@ const HomeScreen: React.FC = () => {
       <Animated.View
         style={[
           styles.characterWrap,
-          { marginTop: 34, zIndex: 1, opacity: fadeChar, transform: [{ translateY: fadeChar.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) }] },
+          {
+            marginTop: -16, 
+            zIndex: 1,
+            opacity: fadeChar,
+            transform: [{ translateY: fadeChar.interpolate({ inputRange: [0, 1], outputRange: [-10, 0] }) }],
+          },
         ]}
       >
-        <Image source={variant === "result" ? ZEUS : ENEMIES[enemy].img} style={{ width: TOP_CHAR_W, height: TOP_CHAR_H }} resizeMode="contain" />
+        <Image source={variant === "result" ? ZEUS : data.img} style={{ width: TOP_CHAR_W, height: TOP_CHAR_H }} resizeMode="contain" />
       </Animated.View>
 
       <Animated.View
         style={[
           styles.center,
-          { marginTop: -68 - TEMPLE_OVERLAP, zIndex: 2, opacity: fadeTemple, transform: [{ translateY: fadeTemple.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] },
+          {
+            marginTop: -52 - TEMPLE_OVERLAP - LIFT_TEMPLE_UP,
+            zIndex: 2,
+            paddingBottom: bottomReserve,
+            opacity: fadeTemple,
+            transform: [{ translateY: fadeTemple.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }],
+          },
         ]}
       >
         <View style={{ width: TEMPLE_W, height: TEMPLE_H }}>
@@ -407,18 +440,22 @@ const HomeScreen: React.FC = () => {
               <>
                 <Text style={styles.smallOver}>Choose an opponent</Text>
                 <Text style={[styles.title, { fontSize: TITLE_FS }]} numberOfLines={1}>
-                  {ENEMIES[enemy].title}
+                  {data.title}
                 </Text>
-                <Text style={[styles.body, { fontSize: BODY_FS }]} numberOfLines={4}>
-                  {ENEMIES[enemy].body}
+          
+                <Text style={[styles.body, { fontSize: BODY_FS }]} numberOfLines={6}>
+                  {data.body}
                 </Text>
               </>
             )}
 
             {variant === "task" && currentTask && (
               <>
-                <Text style={[styles.title, { fontSize: TITLE_FS }]} numberOfLines={2}>
-                  {ENEMIES[enemy].title}
+                <Text 
+                  style={[styles.title, { fontSize: TITLE_FS }]} 
+                  numberOfLines={enemy === 'procr' ? 2 : 1}
+                >
+                  {data.title}
                 </Text>
                 <Text style={[styles.body, { fontSize: BODY_FS, marginBottom: 6 }]} numberOfLines={3}>
                   {currentTask.text}
@@ -430,7 +467,9 @@ const HomeScreen: React.FC = () => {
             {variant === "timer" && (
               <View style={styles.timerWrap}>
                 <Image source={TIMER_PLACEHOLDER} style={{ width: WIDE_W, height: WIDE_H }} resizeMode="contain" />
-                <Text style={styles.timerText}>{mm}:{ss}</Text>
+                <Text style={styles.timerText}>
+                  {mm}:{ss}
+                </Text>
               </View>
             )}
 
@@ -447,34 +486,76 @@ const HomeScreen: React.FC = () => {
           </Animated.View>
 
           {variant === "category" && (
-            <Animated.View style={[styles.frameButtons, { opacity: fadeContent, transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+            <Animated.View
+              style={[
+                styles.frameButtons,
+                {
+                  bottom: 120, 
+                  opacity: fadeContent,
+                  transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+                },
+              ]}
+            >
               <SquareBtn src={BTN_BACK} onPress={onBackInFrame} testID="btn-back" label="Back" />
+              <View style={{ width: 10 }} />
               <SquareBtn src={BTN_FIGHT} size={SIZE_LG} onPress={onFight} testID="btn-fight" label="Fight" />
+              <View style={{ width: 10 }} />
               <SquareBtn src={BTN_NEXT} onPress={onNextInFrame} testID="btn-next" label="Next" />
             </Animated.View>
           )}
 
           {variant === "task" && (
-            <Animated.View style={[styles.frameButtons, { opacity: fadeContent, transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+            <Animated.View
+              style={[
+                styles.frameButtons,
+                {
+                  bottom: 120, 
+                  opacity: fadeContent,
+                  transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+                },
+              ]}
+            >
               <SquareBtn src={BTN_BACK} onPress={onBackInFrame} testID="btn-back" label="Back" />
+              <View style={{ width: 10 }} />
               <SquareBtn src={BTN_START} size={SIZE_LG} onPress={onStart} testID="btn-start" label="Start" />
+              <View style={{ width: 10 }} />
               <SquareBtn src={BTN_NEXT} onPress={onNextInFrame} testID="btn-next" label="Next task" />
             </Animated.View>
           )}
 
           {variant === "timer" && (
-            <Animated.View style={[styles.frameButtonsTimer, { opacity: fadeContent, transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+            <Animated.View
+              style={[
+                styles.frameButtonsTimer,
+                {
+                  bottom: 120, 
+                  opacity: fadeContent,
+                  transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+                },
+              ]}
+            >
               <View style={styles.timerButtonsRow}>
                 <WideBtn src={BTN_DONE} onPress={onDone} testID="btn-done" label="Done" disabled={!doneEnabled} />
-                <View style={{ width: 12 }} />
+                <View style={{ width: 10 }} />
                 <SquareBtn src={BTN_CLOSE_X} onPress={onClose} testID="btn-close-x" label="Close" />
               </View>
             </Animated.View>
           )}
 
           {variant === "result" && (
-            <Animated.View style={[styles.frameButtons, { opacity: fadeContent, transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+            <Animated.View
+              style={[
+                styles.frameButtons,
+                {
+                
+                  bottom: 120, 
+                  opacity: fadeContent,
+                  transform: [{ translateY: fadeContent.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+                },
+              ]}
+            >
               <SquareBtn src={BTN_BACK} onPress={onBackInFrame} testID="btn-back" label="Back" />
+              <View style={{ width: 10 }} />
               <WideBtn src={BTN_SHARE} onPress={onShare} testID="btn-share" label="Share" />
             </Animated.View>
           )}
@@ -488,40 +569,49 @@ export default HomeScreen;
 
 const styles = StyleSheet.create({
   bg: { flex: 1 },
+
   header: {
-    paddingTop: Platform.select({ ios: 14, android: 8 }) ?? 10,
     paddingHorizontal: 16,
+    paddingBottom: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   headerTitle: {
-    color: "#fff",
+    color: "#000",
     fontSize: 22,
     fontWeight: "800",
     lineHeight: 24,
-    textShadowColor: "rgba(0,0,0,0.35)",
-    textShadowRadius: 6,
-    textShadowOffset: { width: 0, height: 2 },
+    textShadowColor: "transparent",
   },
   logo: { width: 42, height: 42 },
+
   characterWrap: { alignItems: "center" },
   center: { width: "100%", alignItems: "center" },
+
   fullImage: { width: "100%", height: "100%" },
-  smallOver: { color: "#053A7A", fontSize: 11, marginBottom: 4, opacity: 0.8 },
-  title: { color: "#053A7A", fontWeight: "800", textAlign: "center", marginBottom: 4 },
-  body: { color: "#053A7A", textAlign: "center", opacity: 0.95 },
+
+  smallOver: { color: "#000", fontSize: 11, marginBottom: 6, opacity: 0.8, textAlign: "center" },
+  title: { color: "#000", fontWeight: "800", textAlign: "center", marginBottom: 6 },
+  body: { color: "#000", textAlign: "center", opacity: 0.95 },
+
   timerWrap: { width: WIDE_W, height: WIDE_H, alignItems: "center", justifyContent: "center" },
-  timerText: { position: "absolute", fontWeight: "800", color: "#053A7A", letterSpacing: 0.5 },
+  timerText: { position: "absolute", fontWeight: "800", color: "#000", letterSpacing: 0.5 },
+
   frameButtons: {
     position: "absolute",
     left: 62,
     right: 62,
-    bottom: 50,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "center", 
   },
-  frameButtonsTimer: { position: "absolute", left: 0, right: 0, bottom: 50, alignItems: "center", justifyContent: "center" },
+  frameButtonsTimer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   timerButtonsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
 });

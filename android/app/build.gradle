@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.fight.with.zews.daily"
+    namespace "com.riseofzeusdailyinnerbattles"
     defaultConfig {
-        applicationId "com.fight.with.zews.daily"
+        applicationId "com.riseofzeusdailyinnerbattles"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -11,7 +11,7 @@ import {
 import { WebView } from "react-native-webview";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useNavigation } from "@react-navigation/native";
-import { RootStackParamList } from "../navigation/RootNavigator";
+import type { RootStackParamList } from "../navigation/RootNavigator"; 
 
 type Nav = StackNavigationProp<RootStackParamList, "Loader">;
 
@@ -42,7 +42,7 @@ const LoaderScreen: React.FC = () => {
       useNativeDriver: true,
     }).start();
 
-    const t = setTimeout(() => navigation.replace("Onboarding"), 3000);
+    const t = setTimeout(() => navigation.replace("Onboarding"), 3000); 
     return () => clearTimeout(t);
   }, [navigation, fadeAnim]);
 
@@ -72,8 +72,7 @@ html,body{margin:0;background:transparent}
   const loaderW = (BASE_LOADER_W / HERO_BASE_W) * heroW;
   const loaderH = Math.max(28, (BASE_LOADER_H / HERO_BASE_H) * heroH);
 
- 
-  const topMargin = Math.max(24, H * 0.06);
+  const topMargin = Math.max(24, H * 0.06) + 20;
 
   return (
     <ImageBackground source={BG} resizeMode="cover" style={styles.bg}>

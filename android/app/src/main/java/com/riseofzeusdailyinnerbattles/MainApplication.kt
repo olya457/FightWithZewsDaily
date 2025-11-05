@@ -1,4 +1,4 @@
-package com.fight.with.zews.daily
+package com.riseofzeusdailyinnerbattles
 
 import android.app.Application
 import com.facebook.react.PackageList

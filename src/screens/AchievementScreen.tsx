@@ -38,38 +38,50 @@ type Progress = {
 };
 
 const K_PROGRESS = "zews_progress_v1";
-
 type Ach = { title: string; subtitle: string; image: ImageSourcePropType; completed: boolean };
 
 const AchievementScreen: React.FC = () => {
   const { width, height } = useWindowDimensions();
 
-  const contentW = Math.min(width * 0.92, 380);
-  const scale = contentW / 340;
+  const contentW = Math.min(width * 0.92, 460);
+  const scale = contentW / 440;
 
-  const templeBaseW = 360;
-  const templeBaseH = 345;
-  const templeW = contentW;
+  const templeBaseW = 460;
+  const templeBaseH = 445;
+
+  const templeW0 = contentW;
+  const templeH0 = templeBaseH * (templeW0 / templeBaseW);
+
+  const templeW = Math.min(templeW0 + 80, width - 2);
   const templeH = templeBaseH * (templeW / templeBaseW);
 
-  const padTop = templeH * 0.22;
-  const padBottom = templeH * 0.28;
-  const padSide = templeW * 0.13;
+  const padTopBase = templeH0 * 0.22;
+  const padBottomBase = templeH0 * 0.28;
+  const padSideBase = templeW0 * 0.13;
+
+  const extraH = Math.max(0, (templeH - templeH0) / 2);
+  const extraW = Math.max(0, (templeW - templeW0) / 2);
+
+  const padTop = padTopBase + extraH;
+  const padBottom = padBottomBase + extraH;
+  const padSide = padSideBase + extraW;
 
   const titleFs = Math.min(contentW * 0.065, 22);
   const bodyFs = Math.min(contentW * 0.045, 15);
 
   const shareW = 90 * Math.min(1.15, scale + 0.08);
   const shareH = 44 * Math.min(1.15, scale + 0.08);
-
   const navBtnSize = Math.max(36, Math.min(48, 40 * (scale + 0.1)));
 
   const topHeaderMargin = Math.max(20, height * 0.035);
+
   const trophyW = Math.max(0, contentW * 0.95 - 20);
   const trophyH = Math.max(0, contentW * 0.7 - 20);
 
   const frameBottomInset = Math.max(40, 54 * scale);
   const frameSideInset = Math.max(36, 52 * scale);
+
+  const RAISE_SHARE_BTN = 40; 
 
   const [index, setIndex] = useState(0);
   const [progress, setProgress] = useState<Progress>({
@@ -101,17 +113,16 @@ const AchievementScreen: React.FC = () => {
 
   const items: Ach[] = useMemo(
     () => [
-      { title: "First Spark", subtitle: "Complete the first task", image: TROPHY_SPARK, completed: progress.total >= 1 },
-      { title: "Thunder Routine", subtitle: "Complete 10 daily battles.", image: TROPHY_ROUTINE, completed: progress.total >= 10 },
+      { title: "First Spark", subtitle: "Complete the first\n task", image: TROPHY_SPARK, completed: progress.total >= 1 },
+      { title: "Thunder Routine", subtitle: "Complete 10 daily\n battles.", image: TROPHY_ROUTINE, completed: progress.total >= 10 },
       { title: "Lazy Crusher", subtitle: "Defeat Laziness 5 times.", image: TROPHY_LAZY, completed: progress.lazy >= 5 },
-      { title: "Focus Keeper", subtitle: "Defeat Procrastination 5 times.", image: TROPHY_FOCUS, completed: progress.procr >= 5 },
+      { title: "Focus Keeper", subtitle: "Defeat Procrastination\n 5 times.", image: TROPHY_FOCUS, completed: progress.procr >= 5 },
       { title: "Calm Master", subtitle: "Defeat Stress 5 times.", image: TROPHY_CALM, completed: progress.stress >= 5 },
     ],
     [progress]
   );
 
   const item = items[index % items.length];
-
   const next = () => setIndex((i) => (i + 1) % items.length);
 
   const onShare = async () => {
@@ -122,6 +133,7 @@ const AchievementScreen: React.FC = () => {
 
   return (
     <ImageBackground source={BG} style={styles.bg} resizeMode="cover">
+   
       <View style={[styles.header, { marginTop: topHeaderMargin }]}>
         <Text style={[styles.headerTitle, { fontSize: Math.min(24, 20 + scale * 2) }]}>
           Welcome to Fight With Zews{"\n"}Daily
@@ -129,15 +141,7 @@ const AchievementScreen: React.FC = () => {
         <Image source={LOGO} style={{ width: 42 * scale, height: 42 * scale }} resizeMode="contain" />
       </View>
 
-      <Animated.View
-        style={[
-          styles.trophyWrap,
-          {
-            opacity: fadeAnim,
-            transform: [{ scale: trophyScale }],
-          },
-        ]}
-      >
+      <Animated.View style={[styles.trophyWrap, { opacity: fadeAnim, transform: [{ scale: trophyScale }] }]}>
         <Image
           source={item.image}
           style={[{ width: trophyW, height: trophyH }, !item.completed && { opacity: 0.45 }]}
@@ -145,7 +149,7 @@ const AchievementScreen: React.FC = () => {
         />
       </Animated.View>
 
-      <Animated.View style={[styles.center, { opacity: fadeAnim, marginTop: -2 * scale }]}>
+      <Animated.View style={[styles.center, { opacity: fadeAnim, marginTop: 2 * scale }]}>
         <View style={{ width: templeW, height: templeH }}>
           <View style={StyleSheet.absoluteFill}>
             <Image source={TEMPLE_FRAME} style={styles.full} resizeMode="contain" />
@@ -162,13 +166,13 @@ const AchievementScreen: React.FC = () => {
               justifyContent: "center",
             }}
           >
-            <Text style={[styles.title, { fontSize: titleFs }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={[styles.title, { fontSize: titleFs, color: "#000" }]} numberOfLines={1} adjustsFontSizeToFit>
               {item.title}
             </Text>
             <Text
               style={[
                 styles.body,
-                { fontSize: bodyFs, lineHeight: Math.max(18, bodyFs * 1.35) },
+                { fontSize: bodyFs, lineHeight: Math.max(18, bodyFs * 1.35), color: "#000" },
               ]}
               numberOfLines={3}
               adjustsFontSizeToFit
@@ -183,10 +187,11 @@ const AchievementScreen: React.FC = () => {
               position: "absolute",
               left: frameSideInset,
               right: frameSideInset,
-              bottom: frameBottomInset,
+              bottom: frameBottomInset + RAISE_SHARE_BTN,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
+              zIndex: 3, 
             }}
           >
             {item.completed ? (
@@ -209,7 +214,7 @@ const AchievementScreen: React.FC = () => {
                 height: navBtnSize,
                 alignItems: "center",
                 justifyContent: "center",
-                transform: [{ translateX: -30 }],
+                transform: [{ translateX: -80 }],
               }}
             >
               <Image source={BTN_NEXT} style={{ width: navBtnSize, height: navBtnSize }} resizeMode="contain" />
@@ -233,16 +238,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   headerTitle: {
-    color: "#fff",
+    color: "#000",
     fontWeight: "800",
     lineHeight: 24,
-    textShadowColor: "rgba(0,0,0,0.35)",
-    textShadowRadius: 6,
-    textShadowOffset: { width: 0, height: 2 },
+    textShadowColor: "rgba(0,0,0,0.2)",
+    textShadowRadius: 4,
+    textShadowOffset: { width: 0, height: 1 },
   },
   trophyWrap: { alignItems: "center", marginTop: 8 },
   center: { width: "100%", alignItems: "center" },
   full: { width: "100%", height: "100%" },
-  title: { color: "#053A7A", fontWeight: "800", textAlign: "center", marginBottom: 16 },
-  body: { color: "#053A7A", textAlign: "center", opacity: 0.95 },
+  title: { fontWeight: "800", textAlign: "center", marginBottom: 16 },
+  body: { textAlign: "center", opacity: 0.95 },
 });

@@ -1,4 +1,4 @@
-package com.fight.with.zews.daily
+package com.riseofzeusdailyinnerbattles
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
